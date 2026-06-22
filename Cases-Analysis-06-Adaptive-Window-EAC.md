@@ -1,4 +1,4 @@
-# #6 -- Adaptive / multi-resolution EDA windows
+# #6 -- Adaptive / multi-resolution EAC windows
 
 **Verdict: EXPERIMENTAL -- works on its niche, under-tested.** Recovers
 localized-transient parameters that equal-span windows smear, but only one signal
@@ -9,13 +9,13 @@ Tested in: [Noise & robustness (3)](Case-03-Noise-Robustness) (transient class).
 
 ## What it is
 
-Stock EDA splits the domain into **equal-area / equal-span** windows. This
+Stock EAC splits the domain into **equal-area / equal-span** windows. This
 adaptation places windows **adaptively** -- a dyadic pyramid or
 curvature-weighted placement -- so resolution concentrates where the signal
 actually changes, instead of being spread uniformly.
 
 ```
-fit_eda_adaptive(t, y, "K*(1-exp(-a*x))", "x", p0=[1.0, 1.0])
+fit_eac_adaptive(t, y, "K*(1-exp(-a*x))", "x", p0=[1.0, 1.0])
 ```
 
 ## Measured result
@@ -27,7 +27,7 @@ of the time axis.
 
 ## Why it works (the mechanism)
 
-EDA infers parameters from **window areas**. The information about a transient's
+EAC infers parameters from **window areas**. The information about a transient's
 rate is concentrated in the **high-curvature region** -- the fast initial bend of
 `1 - e^{-a x}`. Two consequences:
 
@@ -40,7 +40,7 @@ rate is concentrated in the **high-curvature region** -- the fast initial bend o
 2. **Curvature-weighted placement matches windows to information density.**
    Placing more, narrower windows where `|y''|` is large means the area
    measurements that *do* depend strongly on the rate are resolved finely, while
-   the uninformative flat region is covered cheaply. This is the EDA analogue of
+   the uninformative flat region is covered cheaply. This is the EAC analogue of
    adaptive quadrature / mesh refinement: spend resolution where the integrand
    varies.
 
@@ -54,7 +54,7 @@ clean, but "works on one saturating exponential" is not enough evidence that
 adaptive placement generalises -- it could equally be tuned to this case. A proper
 evaluation would sweep several transient/multi-scale families (step+settle,
 multi-rate decay, a localized bump on a slow background) and compare adaptive vs
-equal-span EDA *and* vs LSI across them.
+equal-span EAC *and* vs LSI across them.
 
 ## When it would help / when it wouldn't
 
