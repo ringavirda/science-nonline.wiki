@@ -44,9 +44,8 @@
 - [LSI](Methods-LSI)
 - [EAC](Methods-EAC)
 - [Ensemble](Methods-Ensemble)
+- [ImageFilter](Methods-Legendre-Filter)
 - [EACFilter](Methods-Equal-Areas-Filter)
-- [LSIFilter](Methods-Legendre-Filter)
-- [Filter bank](Methods-Filter-Bank)
 - [Streams](Methods-Scaling)
 - [Auto](Methods-Auto)
 - [Stochastic](Methods-Stochastic)
@@ -56,6 +55,7 @@
 - [Overview](Experimental)
 - [Adaptations API](Experimental-Adaptations-API)
 - [Baselines](Experimental-Baselines)
+- [Filter bank](Methods-Filter-Bank)
 
 **Validation**
 
