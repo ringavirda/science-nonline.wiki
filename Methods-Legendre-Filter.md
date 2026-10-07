@@ -72,6 +72,13 @@ multiplies `P` by `drift_inflation` and keeps the window; `"full"` resets
 window collapses to `min_window` and the detector's own baselines
 restart.
 
+The test runs once per window, so its reaction time depends on where in
+that stride a change lands, and under the adaptive window a change can be
+absorbed before the next test. A caller that needs a bounded reaction time
+tests `nis_` on every sample against a chi-square threshold with `n_coef`
+degrees of freedom and calls `rearm()` on a crossing, which applies the
+same re-arm; `inflate()` re-arms `P` alone and keeps the window.
+
 ## The adaptive window
 
 `adaptive_window=True` (the default) sizes the window from the data: it
@@ -87,7 +94,11 @@ the window fixed at `window_size`.
 `robust=True` winsorizes each sample's residual to the current model at
 `huber_c` MAD sigmas around the window's median residual before it enters
 the image: a single spike cannot carry into `S_w`, while a sustained
-shift still passes through unclipped and reaches the drift test.
+shift still passes through unclipped and reaches the drift test. The MAD
+sigma of a window of `k` samples is multiplied by `sqrt(k / (k - n_params))`:
+residuals to a model fitted on the same samples are smaller than the noise
+by that factor on average, and without it a short window clips clean
+samples. `robust_scale_` reports the sigma the last update used.
 
 ## The two bases
 

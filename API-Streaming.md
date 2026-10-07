@@ -73,9 +73,11 @@ only pass overrides:
 - `partial_fit(t_new, y_new, regressors=None) -> self` -- ingest one sample
   and update in place; `update` is an alias. A non-finite sample is skipped
   with a `RuntimeWarning`. A sample is ingested but not measured when the
-  window is not yet full enough, a block window holds an empty bin, the
-  step never lowers the window's whitened misfit, or the innovation or the
-  Jacobian comes out entirely non-finite.
+  window is not yet full enough, the step never lowers the window's
+  whitened misfit, or the innovation or the Jacobian comes out entirely
+  non-finite. A block window that a gap in the samples would leave with an
+  empty block is split into blocks of equal sample counts instead, so the
+  filter keeps measuring across the gap.
 - `result(**kwargs) -> FittingResult` -- see [below](#result).
 - `predict(x, regressors=None) -> ndarray` -- the model at the current
   estimate on `x`.
@@ -91,7 +93,14 @@ only pass overrides:
   `P`, growing with the gap length. Raises for a callable model or a
   regressor model.
 - `inflate(factor=None) -> None` -- multiply `P` by `factor` (default
-  `drift_inflation`); the hook for an external change detector.
+  `drift_inflation`); the hook for an external change detector that keeps
+  the window.
+- `rearm() -> None` -- re-arm as after a detection by the filter's own
+  detector: apply `drift_reset` to `P` and the window, collapse the
+  adaptive window to `min_window`, restart the detector's baselines and
+  stride. `drift_flag_`, `n_drifts_` and `last_drift_direction_` are left
+  untouched. The hook for an external change detector that tests more often
+  than once per window.
 
 **Attributes**
 
@@ -105,6 +114,9 @@ only pass overrides:
   measurement. See [several streams](#several-streams).
 - `last_residual_` -- the one-step residual `y - f(t; p)` at the newest
   sample before the update; NaN before the first measurement.
+- `robust_scale_` -- the sigma the last winsorization used (the window's
+  MAD sigma times `sqrt(k / (k - n_params))`); NaN when `robust` is off
+  and before the first measurement.
 - `detector` -- the `DriftDetector` (see [below](#driftdetector)). It sees
   the innovation rotated so its first component is the window-mean
   innovation, the direction channel for every basis.
@@ -242,7 +254,10 @@ print(det.update(rng.normal(0, 1, 2)), det.n_tests_)
 `nis_` is chi-square under the model, so several filters' `nis_` sum to a
 chi-square with the summed degrees of freedom, giving the pooled test
 more degrees of freedom and power than any one filter's innovation
-alone. This treats successive `nis_` values from one filter as
+alone when the change is spread evenly over the streams; on the
+three-axis damping fault of [notebook 21](Domain-Embedded-Control),
+carried mostly by one axis, per-axis tests on every sample are as fast.
+This treats successive `nis_` values from one filter as
 independent draws at each sample; they are not, since consecutive
 windows overlap by `W - 1` samples. Measured for the regime below (order
 4, dof 5, static): mean `nis_` 4.08 against the nominal 5, median 3.63,
